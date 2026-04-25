@@ -1,0 +1,666 @@
+{
+  "events": [
+    {
+      "timestamp": "2026-04-24T17:03:47.405939",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 62,
+      "watts": 9,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.447619",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 64,
+      "watts": 9,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.469769",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 66,
+      "watts": 9,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.651522",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 67,
+      "watts": 10,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.679377",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 71,
+      "watts": 10,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.716934",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 73,
+      "watts": 10,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.736365",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 75,
+      "watts": 11,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.755147",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 77,
+      "watts": 11,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:03:47.785911",
+      "date": "2026-04-24",
+      "time": "17:03:47",
+      "room": "bedroom",
+      "device": "dimmer",
+      "state": 78,
+      "watts": 11,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:07.382987",
+      "date": "2026-04-24",
+      "time": "17:04:07",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:09.213734",
+      "date": "2026-04-24",
+      "time": "17:04:09",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:10.706652",
+      "date": "2026-04-24",
+      "time": "17:04:10",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:12.223746",
+      "date": "2026-04-24",
+      "time": "17:04:12",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:13.841542",
+      "date": "2026-04-24",
+      "time": "17:04:13",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:15.712579",
+      "date": "2026-04-24",
+      "time": "17:04:15",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:17.210842",
+      "date": "2026-04-24",
+      "time": "17:04:17",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 1,
+      "watts": 20,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:18.922861",
+      "date": "2026-04-24",
+      "time": "17:04:18",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:21.341235",
+      "date": "2026-04-24",
+      "time": "17:04:21",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:24.538998",
+      "date": "2026-04-24",
+      "time": "17:04:24",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-24T17:04:27.225561",
+      "date": "2026-04-24",
+      "time": "17:04:27",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-24T17:04:29.075879",
+      "date": "2026-04-24",
+      "time": "17:04:29",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-24T17:04:30.851177",
+      "date": "2026-04-24",
+      "time": "17:04:30",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 2,
+      "watts": 40,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T10:52:48.004266",
+      "date": "2026-04-25",
+      "time": "10:52:48",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.2671
+    },
+    {
+      "timestamp": "2026-04-25T11:12:23.417097",
+      "date": "2026-04-25",
+      "time": "11:12:23",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:25.750627",
+      "date": "2026-04-25",
+      "time": "15:35:25",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0658
+    },
+    {
+      "timestamp": "2026-04-25T15:35:29.086124",
+      "date": "2026-04-25",
+      "time": "15:35:29",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:30.960080",
+      "date": "2026-04-25",
+      "time": "15:35:30",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.9007
+    },
+    {
+      "timestamp": "2026-04-25T15:35:32.552687",
+      "date": "2026-04-25",
+      "time": "15:35:32",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:34.078547",
+      "date": "2026-04-25",
+      "time": "15:35:34",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:36.941683",
+      "date": "2026-04-25",
+      "time": "15:35:36",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 5,
+      "watts": 90,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T15:35:38.481453",
+      "date": "2026-04-25",
+      "time": "15:35:38",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:40.985249",
+      "date": "2026-04-25",
+      "time": "15:35:40",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T15:35:43.402146",
+      "date": "2026-04-25",
+      "time": "15:35:43",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 2,
+      "watts": 40,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:35:44.538189",
+      "date": "2026-04-25",
+      "time": "15:35:44",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:43.785235",
+      "date": "2026-04-25",
+      "time": "15:59:43",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0061
+    },
+    {
+      "timestamp": "2026-04-25T15:59:45.270624",
+      "date": "2026-04-25",
+      "time": "15:59:45",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:47.885254",
+      "date": "2026-04-25",
+      "time": "15:59:47",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:49.536987",
+      "date": "2026-04-25",
+      "time": "15:59:49",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 2,
+      "watts": 40,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:51.317388",
+      "date": "2026-04-25",
+      "time": "15:59:51",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:53.218521",
+      "date": "2026-04-25",
+      "time": "15:59:53",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 1,
+      "watts": 20,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:54.997882",
+      "date": "2026-04-25",
+      "time": "15:59:54",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:56.728578",
+      "date": "2026-04-25",
+      "time": "15:59:56",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T15:59:58.478972",
+      "date": "2026-04-25",
+      "time": "15:59:58",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 1,
+      "watts": 20,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:00.066097",
+      "date": "2026-04-25",
+      "time": "16:00:00",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 2,
+      "watts": 40,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:01.705549",
+      "date": "2026-04-25",
+      "time": "16:00:01",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T16:00:03.794273",
+      "date": "2026-04-25",
+      "time": "16:00:03",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:04.861006",
+      "date": "2026-04-25",
+      "time": "16:00:04",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T16:00:06.219733",
+      "date": "2026-04-25",
+      "time": "16:00:06",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:08.124022",
+      "date": "2026-04-25",
+      "time": "16:00:08",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:09.717402",
+      "date": "2026-04-25",
+      "time": "16:00:09",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T16:00:11.628344",
+      "date": "2026-04-25",
+      "time": "16:00:11",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T16:00:14.213206",
+      "date": "2026-04-25",
+      "time": "16:00:14",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T21:31:23.922786",
+      "date": "2026-04-25",
+      "time": "21:31:23",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:26.945287",
+      "date": "2026-04-25",
+      "time": "21:31:26",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 0,
+      "watts": 0,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T21:31:29.917724",
+      "date": "2026-04-25",
+      "time": "21:31:29",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 3,
+      "watts": 60,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:31.719995",
+      "date": "2026-04-25",
+      "time": "21:31:31",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:33.404484",
+      "date": "2026-04-25",
+      "time": "21:31:33",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 5,
+      "watts": 90,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:36.249957",
+      "date": "2026-04-25",
+      "time": "21:31:36",
+      "room": "living",
+      "device": "fan_speed",
+      "state": 4,
+      "watts": 75,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T21:31:37.752092",
+      "date": "2026-04-25",
+      "time": "21:31:37",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:39.095573",
+      "date": "2026-04-25",
+      "time": "21:31:39",
+      "room": "living",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:54.866867",
+      "date": "2026-04-25",
+      "time": "21:31:54",
+      "room": "living",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0001
+    },
+    {
+      "timestamp": "2026-04-25T21:31:54.884348",
+      "date": "2026-04-25",
+      "time": "21:31:54",
+      "room": "bedroom",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:54.898986",
+      "date": "2026-04-25",
+      "time": "21:31:54",
+      "room": "kitchen",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:31:54.914118",
+      "date": "2026-04-25",
+      "time": "21:31:54",
+      "room": "balcony",
+      "device": "light",
+      "state": false,
+      "watts": 0,
+      "kwh_this_session": 0.0
+    },
+    {
+      "timestamp": "2026-04-25T21:33:39.662143",
+      "date": "2026-04-25",
+      "time": "21:33:39",
+      "room": "balcony",
+      "device": "light",
+      "state": true,
+      "watts": 15,
+      "kwh_this_session": 0.0
+    }
+  ],
+  "daily_summary": {
+    "2026-04-24": {
+      "total_kwh": 0.0002,
+      "events": 22,
+      "cost_inr": 0.0
+    },
+    "2026-04-25": {
+      "total_kwh": 1.2406,
+      "events": 43,
+      "cost_inr": 9.92
+    }
+  }
+}

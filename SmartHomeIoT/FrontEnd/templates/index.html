@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Home Automation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#4194bb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SmartHome">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+<style>
+@keyframes kittyPulse {
+  0%,100% { box-shadow:0 4px 18px rgba(156,39,176,0.45); }
+  50%      { box-shadow:0 6px 28px rgba(156,39,176,0.8),0 0 0 5px rgba(156,39,176,0.1); }
+}
+@keyframes energyPulse {
+  0%,100% { box-shadow:0 4px 14px rgba(46,125,50,0.45); }
+  50%      { box-shadow:0 6px 22px rgba(46,125,50,0.8),0 0 0 4px rgba(46,125,50,0.1); }
+}
+#kitty-header-btn  { animation:kittyPulse  2.5s ease-in-out infinite; }
+#energy-header-btn { animation:energyPulse 2.5s ease-in-out infinite; animation-delay:0.8s; }
+#kitty-header-btn:hover  { transform:translateY(-3px) scale(1.1) !important; box-shadow:0 8px 30px rgba(156,39,176,0.7) !important; }
+#energy-header-btn:hover { transform:translateY(-2px) scale(1.08) !important; box-shadow:0 6px 22px rgba(46,125,50,0.7) !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <a href="/" class="home-btn" title="Home">HOME</a>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        🌙 <span class="toggle-label">Dark</span>
+      </button>
+    </div>
+    <h1>Smart Home Automation</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search a feature..." oninput="filterCards()" />
+    </div>
+    <div class="account-btn">
+      {% if username %}
+        <div class="dropdown">
+          <button onclick="toggleDropdown()" class="dropbtn">👤 {{ username.split(' ')[0] }}</button>
+          <div id="myDropdown" class="dropdown-content">
+            <a href="/logout">Logout</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="/loginpage" title="Login / Signup" class="home-btn">👤 Account</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- ── Room Tabs + Floating Action Buttons ────────── -->
+  <div style="width:100%; max-width:900px; padding:0 20px; margin-bottom:20px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+
+      <!-- Room Tabs (takes most space) -->
+      <div class="room-tabs-card" style="flex:1; min-width:0;">
+        <button class="room-tab active" id="tab-living"  onclick="switchRoom('living')" >🛋️ Living</button>
+        <button class="room-tab"       id="tab-bedroom" onclick="switchRoom('bedroom')">🛏️ Bedroom</button>
+        <button class="room-tab"       id="tab-kitchen" onclick="switchRoom('kitchen')">🍳 Kitchen</button>
+        <button class="room-tab"       id="tab-balcony" onclick="switchRoom('balcony')">🌿 Balcony</button>
+        <button class="room-tab"       id="tab-common"  onclick="switchRoom('common')" >🏠 Common</button>
+      </div>
+
+      <!-- Kitty AI Circle Button -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex-shrink:0;">
+        <button onclick="openKittyPanel()" id="kitty-header-btn"
+          title="Kitty AI Assistant"
+          style="width:48px; height:48px; border-radius:50%; border:none; cursor:pointer;
+                 background:linear-gradient(135deg,#4a0080,#9c27b0);
+                 color:#fff; font-size:22px; display:flex; align-items:center; justify-content:center;
+                 box-shadow:0 4px 18px rgba(156,39,176,0.45);
+                 transition:all 0.3s; margin:0; padding:0; line-height:1;">🤖</button>
+        <span style="font-size:9px; font-weight:600; color:var(--label-color); letter-spacing:0.3px; white-space:nowrap;">Kitty AI</span>
+      </div>
+
+      <!-- Energy Monitor Small Box Button -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex-shrink:0;">
+        <button onclick="openEnergyPanel()" id="energy-header-btn"
+          title="Energy Monitor"
+          style="width:36px; height:36px; border-radius:8px; border:none; cursor:pointer;
+                 background:linear-gradient(135deg,#1a4a00,#2e7d32);
+                 color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center;
+                 box-shadow:0 4px 14px rgba(46,125,50,0.45);
+                 transition:all 0.3s; margin:0; padding:0; line-height:1;">⚡</button>
+        <span style="font-size:9px; font-weight:600; color:var(--label-color); letter-spacing:0.3px; white-space:nowrap;">Energy</span>
+      </div>
+
+    </div>
+  </div>
+
+  <main class="grid-container" id="room-content-wrapper">
+
+    <!-- ===================== LIVING ROOM ===================== -->
+    <div class="room-section" id="room-living">
+      <section class="card">
+        <h2>💡 Lights</h2>
+        <button onclick="toggleLight('living')">Toggle Light</button>
+        <p id="living-light-status">Light is OFF</p>
+      </section>
+      <section class="card">
+        <h2>🌀 Fan Speed</h2>
+        <input type="range" min="0" max="5" id="living-fanSpeed" onchange="setFanSpeed(this.value,'living')">
+        <p id="living-fan-status">Fan speed: 0</p>
+      </section>
+      <section class="card">
+        <h2>🪟 Curtains</h2>
+        <button onclick="toggleCurtain('living')">Open/Close Curtains</button>
+        <p id="living-curtain-status">Curtains are Closed</p>
+      </section>
+      <section class="card">
+        <h2>🔆 Light Dimmer</h2>
+        <input type="range" min="0" max="100" value="50" id="living-dimmer" oninput="updateDimmer(this.value,'living')">
+        <p id="living-dimmer-status">Brightness: 50%</p>
+      </section>
+      <section class="card">
+        <h2>👁️ Motion Activated Light</h2>
+        <button onclick="detectMotion('living')">Detect Motion</button>
+        <p id="living-motion-status">Light is OFF</p>
+      </section>
+      <section class="card">
+        <h2>🌙 Day/Night Light</h2>
+        <button onclick="checkDaylight(true,'living')">Simulate Darkness</button>
+        <p id="living-daylight-status">Light OFF</p>
+      </section>
+      <section class="card">
+        <h2>🏠 Room Occupancy</h2>
+        <button onclick="roomOccupied(true,'living')">Enter Room</button>
+        <button onclick="roomOccupied(false,'living')">Leave Room</button>
+        <p id="living-room-status">Room is empty</p>
+      </section>
+      <section class="card">
+        <h2>⏰ Schedule Control</h2>
+        <label>Device to Schedule:</label>
+        <select id="living-scheduleDevice" style="margin-bottom:10px;">
+          <option value="light">💡 Light</option>
+          <option value="fan">🌀 Fan</option>
+          <option value="curtain">🪟 Curtain</option>
+        </select>
+        <label>Turn ON:</label>
+        <input type="time" id="living-onTime"><br><br>
+        <label>Turn OFF:</label>
+        <input type="time" id="living-offTime"><br><br>
+        <button onclick="setSchedule('living')">Set Schedule</button>
+        <p id="living-schedule-status">No schedule set</p>
+        <div id="living-schedule-list" style="margin-top:10px; font-size:12px; color:var(--label-color);"></div>
+      </section>
+      <section class="card">
+        <h2>📊 Energy Monitoring</h2>
+        <button onclick="showEnergyUsage()">Check Usage</button>
+        <p id="energy-status">No data</p>
+      </section>
+      <section class="card">
+        <h2>🎤 Gesture Control</h2>
+        <p style="font-size:13px; color:var(--label-color); margin-bottom:10px;">Controls Living Room light & fan</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="startGesture()">▶ Start</button>
+          <button onclick="stopGesture()">⏹ Stop</button>
+        </div>
+        <p id="gesture-status" style="margin-top:12px;">Status: <span id="gesture-state">Stopped</span></p>
+        <p id="gesture-action" style="font-size:13px; color:#81d4fa; margin-top:4px;"></p>
+        <div style="margin-top:12px; font-size:12px; color:var(--label-color); line-height:1.8;">
+          🖐 Open hand → Light toggle<br>
+          ✊ Fist → Fan ON/OFF<br>
+          👍 Thumbs up → Speed +1<br>
+          👎 Thumbs down → Speed -1
+        </div>
+      </section>
+
+      <!-- Kitty Voice Quick Button -->
+      <section class="card" style="grid-column: 1 / -1; background:linear-gradient(135deg,rgba(74,0,128,0.18),rgba(156,39,176,0.12)); border-color:rgba(156,39,176,0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#ce93d8; margin-bottom:3px;">🤖 Kitty Voice Command</div>
+            <div style="font-size:12px; color:var(--label-color);">Speak a command — Kitty will control this room</div>
+          </div>
+          <button id="room-voice-btn-living" onclick="startRoomVoice('living')"
+            style="margin:0; padding:12px 24px; font-size:15px; font-weight:700; border-radius:50px;
+                   background:linear-gradient(135deg,#4a0080,#9c27b0);
+                   box-shadow:0 4px 18px rgba(156,39,176,0.5);
+                   display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            🎤 <span>Speak</span>
+          </button>
+        </div>
+        <div id="room-voice-result-living" style="display:none; margin-top:10px; padding:8px 14px; border-radius:8px; background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.3); font-size:13px; color:#ce93d8;"></div>
+      </section>
+    </div>
+
+    <!-- ===================== BEDROOM ===================== -->
+    <div class="room-section" id="room-bedroom" style="display:none;">
+      <section class="card">
+        <h2>💡 Lights</h2>
+        <button onclick="toggleLight('bedroom')">Toggle Light</button>
+        <p id="bedroom-light-status">Light is OFF</p>
+      </section>
+      <section class="card">
+        <h2>🌀 Fan Speed</h2>
+        <input type="range" min="0" max="5" id="bedroom-fanSpeed" onchange="setFanSpeed(this.value,'bedroom')">
+        <p id="bedroom-fan-status">Fan speed: 0</p>
+      </section>
+      <section class="card">
+        <h2>🪟 Curtains</h2>
+        <button onclick="toggleCurtain('bedroom')">Open/Close Curtains</button>
+        <p id="bedroom-curtain-status">Curtains are Closed</p>
+      </section>
+      <section class="card">
+        <h2>🔆 Light Dimmer</h2>
+        <input type="range" min="0" max="100" value="50" id="bedroom-dimmer" oninput="updateDimmer(this.value,'bedroom')">
+        <p id="bedroom-dimmer-status">Brightness: 50%</p>
+      </section>
+      <section class="card">
+        <h2>🌡️ Room Temperature</h2>
+        <input type="number" id="bedroom-tempInput" placeholder="Enter temperature" onchange="checkTemperature('bedroom')">
+        <p id="bedroom-temp-message">Room is normal</p>
+      </section>
+      <section class="card">
+        <h2>❄️ AC Control</h2>
+        <button id="bedroom-ac-btn" onclick="toggleAC('bedroom')" style="width:100%;">❄️ Turn AC ON</button>
+        <p id="bedroom-ac-status">AC is OFF</p>
+      </section>
+      <section class="card">
+        <h2>⚡ Inverter Status</h2>
+        <button id="bedroom-inverter-btn" onclick="toggleInverter('bedroom')" style="width:100%;">⚡ Turn Inverter ON</button>
+        <p id="bedroom-inverter-status">Inverter OFF</p>
+      </section>
+      <section class="card">
+        <h2>🔋 Inverter Smart Control</h2>
+        <label>Battery Percentage:</label>
+        <input type="number" id="bedroom-batteryLevel" min="0" max="100" placeholder="e.g., 75">
+        <button onclick="checkInverterStatus('bedroom')">Check Status</button>
+        <p id="bedroom-inverterStatus">Status will appear here...</p>
+      </section>
+      <section class="card">
+        <h2>💧 Water Level</h2>
+        <input type="range" min="0" max="100" value="40" oninput="checkWaterLevel(this.value)">
+        <p id="water-status">Water Level: 40%</p>
+      </section>
+      <section class="card">
+        <h2>⏰ Schedule Control</h2>
+        <label>Device to Schedule:</label>
+        <select id="bedroom-scheduleDevice" style="margin-bottom:10px;">
+          <option value="light">💡 Light</option>
+          <option value="fan">🌀 Fan</option>
+          <option value="ac">❄️ AC</option>
+        </select>
+        <label>Turn ON:</label>
+        <input type="time" id="bedroom-onTime"><br><br>
+        <label>Turn OFF:</label>
+        <input type="time" id="bedroom-offTime"><br><br>
+        <button onclick="setSchedule('bedroom')">Set Schedule</button>
+        <p id="bedroom-schedule-status">No schedule set</p>
+        <div id="bedroom-schedule-list" style="margin-top:10px; font-size:12px; color:var(--label-color);"></div>
+      </section>
+      <section class="card">
+        <h2>🌙 Day/Night Light</h2>
+        <button onclick="checkDaylight(true,'bedroom')">Simulate Darkness</button>
+        <p id="bedroom-daylight-status">Light OFF</p>
+      </section>
+
+      <!-- Kitty Voice Quick Button -->
+      <section class="card" style="grid-column: 1 / -1; background:linear-gradient(135deg,rgba(74,0,128,0.18),rgba(156,39,176,0.12)); border-color:rgba(156,39,176,0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#ce93d8; margin-bottom:3px;">🤖 Kitty Voice Command</div>
+            <div style="font-size:12px; color:var(--label-color);">Speak a command — Kitty will control this room</div>
+          </div>
+          <button id="room-voice-btn-bedroom" onclick="startRoomVoice('bedroom')"
+            style="margin:0; padding:12px 24px; font-size:15px; font-weight:700; border-radius:50px;
+                   background:linear-gradient(135deg,#4a0080,#9c27b0);
+                   box-shadow:0 4px 18px rgba(156,39,176,0.5);
+                   display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            🎤 <span>Speak</span>
+          </button>
+        </div>
+        <div id="room-voice-result-bedroom" style="display:none; margin-top:10px; padding:8px 14px; border-radius:8px; background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.3); font-size:13px; color:#ce93d8;"></div>
+      </section>
+    </div>
+
+    <!-- ===================== KITCHEN ===================== -->
+    <div class="room-section" id="room-kitchen" style="display:none;">
+      <section class="card">
+        <h2>💡 Lights</h2>
+        <button onclick="toggleLight('kitchen')">Toggle Light</button>
+        <p id="kitchen-light-status">Light is OFF</p>
+      </section>
+      <section class="card">
+        <h2>🌀 Exhaust Fan</h2>
+        <input type="range" min="0" max="5" id="kitchen-fanSpeed" onchange="setFanSpeed(this.value,'kitchen')">
+        <p id="kitchen-fan-status">Fan speed: 0</p>
+      </section>
+      <section class="card">
+        <h2>⚠️ Gas Leak Detection</h2>
+        <button onclick="detectGas()">Simulate Gas Leak</button>
+        <p id="gas-status">All clear</p>
+      </section>
+      <section class="card">
+        <h2>🔥 Smoke Detection</h2>
+        <button onclick="detectSmoke()">Simulate Smoke</button>
+        <p id="smoke-status">No smoke detected</p>
+      </section>
+      <section class="card">
+        <h2>🔥 Fire Alert</h2>
+        <button onclick="fireAlert()">Simulate Fire</button>
+        <p id="fire-status">Safe</p>
+      </section>
+      <section class="card">
+        <h2>🌧️ Rain Detection</h2>
+        <button onclick="detectRain()">Simulate Rain</button>
+        <p id="rain-status">No rain</p>
+      </section>
+      <section class="card">
+        <h2>🌿 Plant Watering</h2>
+        <button onclick="checkSoil()">Check Soil</button>
+        <p id="plant-status">Soil status unknown</p>
+      </section>
+
+      <!-- Kitty Voice Quick Button -->
+      <section class="card" style="grid-column: 1 / -1; background:linear-gradient(135deg,rgba(74,0,128,0.18),rgba(156,39,176,0.12)); border-color:rgba(156,39,176,0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#ce93d8; margin-bottom:3px;">🤖 Kitty Voice Command</div>
+            <div style="font-size:12px; color:var(--label-color);">Speak a command — Kitty will control this room</div>
+          </div>
+          <button id="room-voice-btn-kitchen" onclick="startRoomVoice('kitchen')"
+            style="margin:0; padding:12px 24px; font-size:15px; font-weight:700; border-radius:50px;
+                   background:linear-gradient(135deg,#4a0080,#9c27b0);
+                   box-shadow:0 4px 18px rgba(156,39,176,0.5);
+                   display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            🎤 <span>Speak</span>
+          </button>
+        </div>
+        <div id="room-voice-result-kitchen" style="display:none; margin-top:10px; padding:8px 14px; border-radius:8px; background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.3); font-size:13px; color:#ce93d8;"></div>
+      </section>
+    </div>
+
+    <!-- ===================== BALCONY ===================== -->
+    <div class="room-section" id="room-balcony" style="display:none;">
+      <section class="card">
+        <h2>💡 Lights</h2>
+        <button onclick="toggleLight('balcony')">Toggle Light</button>
+        <p id="balcony-light-status">Light is OFF</p>
+      </section>
+      <section class="card">
+        <h2>🌿 Plant Watering</h2>
+        <button onclick="checkSoil('balcony')">Check Soil</button>
+        <p id="balcony-plant-status">Soil status unknown</p>
+      </section>
+      <section class="card">
+        <h2>🐶 Pet Feeder</h2>
+        <button onclick="feedPet()">Feed Now</button>
+        <p id="pet-status">Pet not fed yet</p>
+      </section>
+      <section class="card">
+        <h2>🐾 Pet Feeder Automation</h2>
+        <label>Feeding Time:</label>
+        <input type="time" id="feedTime"><br><br>
+        <label>Grace Delay (minutes):</label>
+        <input type="number" id="graceDelay" placeholder="e.g., 10"><br><br>
+        <button onclick="setPetFeederAutomation()">Set Schedule</button>
+        <p id="pet-feeder-status"></p>
+      </section>
+
+      <!-- Kitty Voice Quick Button -->
+      <section class="card" style="grid-column: 1 / -1; background:linear-gradient(135deg,rgba(74,0,128,0.18),rgba(156,39,176,0.12)); border-color:rgba(156,39,176,0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#ce93d8; margin-bottom:3px;">🤖 Kitty Voice Command</div>
+            <div style="font-size:12px; color:var(--label-color);">Speak a command — Kitty will control this room</div>
+          </div>
+          <button id="room-voice-btn-balcony" onclick="startRoomVoice('balcony')"
+            style="margin:0; padding:12px 24px; font-size:15px; font-weight:700; border-radius:50px;
+                   background:linear-gradient(135deg,#4a0080,#9c27b0);
+                   box-shadow:0 4px 18px rgba(156,39,176,0.5);
+                   display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            🎤 <span>Speak</span>
+          </button>
+        </div>
+        <div id="room-voice-result-balcony" style="display:none; margin-top:10px; padding:8px 14px; border-radius:8px; background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.3); font-size:13px; color:#ce93d8;"></div>
+      </section>
+    </div>
+
+    <!-- ===================== COMMON ===================== -->
+    <div class="room-section" id="room-common" style="display:none;">
+      <section class="card">
+        <h2>🔓 Smart Door Lock</h2>
+        <input type="password" id="doorPassword" placeholder="Enter password">
+        <button onclick="unlockDoor()">Unlock</button>
+        <p id="lock-status">Door is Locked</p>
+      </section>
+
+      <!-- Merged: Smart Bell + Auto Door -->
+      <section class="card">
+        <h2>🔔 Door & Bell</h2>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <p style="font-size:13px; color:var(--label-color); margin-bottom:8px;">🔔 Smart Bell</p>
+            <button onclick="ringBell()" style="width:100%;">Press Door Bell</button>
+            <p id="bell-status" style="margin-top:8px;">No visitor</p>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--card-border); margin:0;">
+          <div>
+            <p style="font-size:13px; color:var(--label-color); margin-bottom:8px;">🚪 Auto Door Opener</p>
+            <button onclick="approachDoor()" style="width:100%;">Simulate Approach</button>
+            <p id="auto-door-status" style="margin-top:8px;">No one nearby</p>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>🚨 Intruder Detection</h2>
+        <button onclick="detectIntruder()">Check for Intruder</button>
+        <p id="intruder-status">All safe</p>
+      </section>
+
+      <!-- FACE RECOGNITION -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <h2>🤖 Smart Face Recognition</h2>
+
+        <!-- ✅ Live progress bar — always visible during any face operation -->
+        <div id="face-task-bar" style="display:none; padding:12px 16px; border-radius:10px;
+             background:var(--input-bg); border:1px solid var(--card-border);
+             margin-bottom:14px; font-size:13px; color:var(--card-title-color);
+             display:flex; align-items:center; gap:10px;">
+          <span id="face-task-spinner" style="display:none; animation:spin 1s linear infinite; font-size:18px;">⏳</span>
+          <span id="face-task-msg" style="flex:1;">Ready</span>
+        </div>
+        <style>@keyframes spin { to { transform:rotate(360deg); } }</style>
+
+        <!-- Scan button -->
+        <button id="face-scan-btn" onclick="faceRecognize()" style="width:100%; font-size:15px; padding:12px; margin-bottom:8px;">
+          📷 Scan &amp; Identify Face
+        </button>
+        <p id="face-result" style="font-size:13px; color:var(--label-color); margin-bottom:16px;"></p>
+
+        <hr style="border:none; border-top:1px solid var(--card-border); margin:12px 0;">
+
+        <!-- Register section -->
+        <h3 style="font-size:15px; color:var(--card-title-color); margin-bottom:10px;">👤 Register New Person</h3>
+        <p style="font-size:12px; color:var(--label-color); margin-bottom:10px;">
+          Enter name → click Register → <strong>look at camera for ~30 seconds</strong> → model trains automatically
+        </p>
+        <input type="text" id="face-reg-name" placeholder="Enter name (e.g. Rohit)" style="margin-bottom:0;">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button id="face-reg-btn" onclick="faceRegister()" style="flex:2; margin:0;">
+            📸 Register Face
+          </button>
+          <!-- ✅ Train Model button — for re-training after adding more users -->
+          <button onclick="faceTrain()" style="flex:1; margin:0; background:linear-gradient(135deg,#1a4a00,#2e7d32); font-size:13px;" title="Re-train model with all registered faces">
+            🧠 Train Model
+          </button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--card-border); margin:16px 0;">
+        <h3 style="font-size:15px; color:var(--card-title-color); margin-bottom:10px;">🎛️ User Profiles</h3>
+        <p style="font-size:12px; color:var(--label-color); margin-bottom:10px;">Click on a user to view and edit their room preferences</p>
+        <div id="face-users-list">
+          <p style="font-size:13px; color:var(--label-color);">Loading...</p>
+        </div>
+      </section>
+
+      <!-- MUSIC PLAYER -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <h2>🎵 Music Player</h2>
+        <p style="font-size:13px; color:var(--label-color); margin-bottom:12px;">
+          Music auto-plays when a face is recognized. You can also search manually.
+        </p>
+        <div style="padding:10px 14px; border-radius:10px; background:var(--input-bg); border:1px solid var(--card-border); margin-bottom:14px;">
+          <span id="music-title" style="font-size:13px; color:var(--card-title-color);">No song playing</span><br>
+          <span id="music-status-text" style="font-size:11px; color:var(--label-color);">Stopped</span>
+        </div>
+        <audio id="music-audio" controls style="width:100%; margin-bottom:14px; border-radius:10px; outline:none; display:none;"></audio>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="music-search-input" placeholder="Search a song... (e.g. Ed Sheeran, lo-fi beats)" style="flex:1; margin:0;">
+          <button onclick="musicPlay()" style="margin:0; padding:10px 16px; white-space:nowrap;">▶ Play</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="musicStop()" style="flex:1; margin:0; background:linear-gradient(135deg,#c62828,#b71c1c);">⏹ Stop</button>
+        </div>
+      </section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PUSH NOTIFICATIONS CARD (kept in common tab)
+     ════════════════════════════════════════════════════════════════ -->
+
+<section class="card" id="notifications-card">
+  <h2>🔔 Push Notifications</h2>
+  <p style="font-size:13px; color:var(--label-color); margin-bottom:14px;">
+    Get alerts when AI changes devices, intruder detected, gas leak etc.
+  </p>
+  <div id="notif-status" style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:var(--label-color);">
+    🔔 Status: Checking...
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+    <button id="notif-enable-btn" onclick="enableNotifications()" style="flex:1; margin:0; padding:10px;">🔔 Enable Alerts</button>
+    <button onclick="sendTestNotification()" style="flex:1; margin:0; padding:10px;">🧪 Test</button>
+  </div>
+  <div style="font-size:12px; color:var(--label-color); line-height:1.9;">
+    Alerts for: 🤖 AI auto-changes &nbsp;|&nbsp; ⚠️ Gas/Smoke/Intruder<br>
+    🔒 Door unlock failed &nbsp;|&nbsp; ⏰ Scheduled events
+  </div>
+</section>
+
+
+    </div>
+
+    <!-- ===================== 🤖 KITTY AI PANEL ===================== -->
+    <div id="kitty-overlay" onclick="closeKittyPanel()"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);
+             backdrop-filter:blur(5px);z-index:900;opacity:0;transition:opacity 0.3s;"></div>
+
+    <div id="kitty-panel"
+      style="display:none;position:fixed;top:0;right:0;width:min(540px,100vw);
+             height:100vh;overflow-y:auto;z-index:901;padding:20px;
+             background:var(--modal-bg);backdrop-filter:blur(20px);
+             border-left:1px solid var(--card-border);
+             box-shadow:-10px 0 50px rgba(0,0,0,0.5);
+             transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+      <!-- Panel Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;
+                  margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--card-border);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;flex-shrink:0;
+                      background:linear-gradient(135deg,#6a0dad,#9c27b0);
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:22px;box-shadow:0 4px 14px rgba(156,39,176,0.5);">🤖</div>
+          <div>
+            <div style="font-size:17px;font-weight:700;color:var(--card-title-color);">Kitty AI</div>
+            <div style="font-size:11px;color:var(--label-color);">Smart Home Assistant</div>
+          </div>
+        </div>
+        <button onclick="closeKittyPanel()"
+          style="margin:0;width:36px;height:36px;padding:0;font-size:18px;
+                 background:var(--toggle-bg);border:1px solid var(--toggle-border);
+                 border-radius:50%;color:var(--body-color);
+                 display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+      </div>
+
+      <!-- Inner Content -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Jarvis Chat Card -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--card-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0; border:none; padding:0;">💬 Kitty — AI Assistant</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="kitty-tts-btn" onclick="toggleKittyTTS()" title="Toggle Kitty Voice"
+              style="margin:0; padding:6px 14px; font-size:13px; display:flex; align-items:center; gap:5px; background:var(--toggle-bg); border:1px solid var(--toggle-border); border-radius:50px; color:var(--label-color); transition:all 0.3s;">
+              🔇 <span id="kitty-tts-label">Voice OFF</span>
+            </button>
+            <button onclick="clearKittyChat()" style="margin:0; padding:6px 12px; font-size:12px;">🗑 Clear</button>
+          </div>
+        </div>
+
+        <!-- Chat box -->
+        <div id="kitty-chat-box" style="min-height:260px; max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:14px; padding:4px;">
+          <div data-placeholder style="text-align:center; padding:30px 0;">
+            <div style="font-size:36px; margin-bottom:10px;">🤖</div>
+            <div style="font-size:13px; color:var(--label-color); line-height:1.8;">
+              Hello! I'm <strong>Kitty</strong> — your AI Smart Home Assistant.<br>Click <strong>📍 Share Location</strong> first,<br>then ask me anything!
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick chips -->
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+          <button onclick="kittyQuick('What is the outside temperature? Should I turn on the AC?')"   style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">🌡️ Temperature</button>
+          <button onclick="kittyQuick('What time is sunset today?')"                                      style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">🌇 Sunset</button>
+          <button onclick="kittyQuick('Turn off all the lights in the house')"                         style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">💡 All Lights Off</button>
+          <button onclick="kittyQuick('Turn on the bedroom AC, it is very hot')"                    style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">❄️ AC On</button>
+          <button onclick="kittyQuick('How is the weather right now? Any suggestions for my home?')"  style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">🤔 Suggestion</button>
+          <button onclick="kittyQuick('Set the living room fan speed to 3')"                           style="font-size:12px; padding:5px 12px; border-radius:20px; margin:0;">🌀 Fan Speed</button>
+        </div>
+
+        <!-- Input + Voice -->
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="kitty-input"
+            placeholder="Ask Kitty anything... (press 🎤 for voice)"
+            style="flex:1; margin:0;"
+            onkeydown="if(event.key==='Enter') sendKitty()">
+          <button id="kitty-mic-btn" onclick="toggleKittyVoice()"
+            title="Speak a voice command"
+            style="margin:0; padding:10px 14px; font-size:18px; white-space:nowrap; background:var(--toggle-bg); border:1px solid var(--toggle-border); border-radius:50px; color:var(--body-color);">🎤</button>
+          <button onclick="sendKitty()" style="margin:0; padding:10px 18px; white-space:nowrap;">🚀 Send</button>
+        </div>
+        <div id="kitty-voice-status" style="display:none; font-size:12px; color:#66bb6a; margin-top:6px; padding:5px 10px; background:rgba(102,187,106,0.1); border-radius:8px;">
+          🎤 Recording... (will send automatically)
+        </div>
+        <div id="kitty-typing" style="display:none; font-size:12px; color:var(--label-color); margin-top:8px; padding:6px 0;">
+          🐱 Kitty is thinking...
+        </div>
+      </section>
+
+
+      <!-- Weather + Sun Card -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--card-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0; border:none; padding:0;">🌤️ Live Weather & Sun Data</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="locationBtn" onclick="shareLocation()" style="margin:0; padding:7px 14px; font-size:13px;">📍 Share Location</button>
+            <button onclick="refreshWeather()" style="margin:0; padding:7px 14px; font-size:13px;">🔄 Refresh</button>
+          </div>
+        </div>
+        <div id="weather-loading" style="text-align:center; color:var(--label-color); font-size:13px; padding:20px 0;">
+          📍 Click "Share Location" to load live weather and sun data
+        </div>
+        <div id="weather-data" style="display:none;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;" id="w-icon">🌡️</div>
+              <div style="font-size:20px; font-weight:600; color:var(--card-title-color);" id="w-temp">--°C</div>
+              <div style="font-size:11px; color:var(--label-color);">Temperature</div>
+            </div>
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;">💧</div>
+              <div style="font-size:20px; font-weight:600; color:var(--card-title-color);" id="w-humidity">--%</div>
+              <div style="font-size:11px; color:var(--label-color);">Humidity</div>
+            </div>
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;">🌬️</div>
+              <div style="font-size:20px; font-weight:600; color:var(--card-title-color);" id="w-wind">--</div>
+              <div style="font-size:11px; color:var(--label-color);">Wind m/s</div>
+            </div>
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;">🌅</div>
+              <div style="font-size:15px; font-weight:600; color:#FFB347;" id="w-sunrise">--:--</div>
+              <div style="font-size:11px; color:var(--label-color);">Sunrise</div>
+            </div>
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;">🌇</div>
+              <div style="font-size:15px; font-weight:600; color:#FF6B6B;" id="w-sunset">--:--</div>
+              <div style="font-size:11px; color:var(--label-color);">Sunset</div>
+            </div>
+            <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:26px; margin-bottom:4px;" id="w-day-icon">☀️</div>
+              <div style="font-size:13px; font-weight:600; color:var(--card-title-color);" id="w-daytime">--</div>
+              <div style="font-size:11px; color:var(--label-color);">Day/Night</div>
+            </div>
+          </div>
+          <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--card-title-color);">
+            📍 <span id="w-city">--</span> &nbsp;|&nbsp;
+            <span id="w-condition">--</span> &nbsp;|&nbsp;
+            Feels like <span id="w-feels">--</span> &nbsp;|&nbsp;
+            <span id="w-date" style="color:var(--label-color);">--</span>
+          </div>
+        </div>
+      </section>
+      <!-- AI Auto Control Card -->
+      <section class="card">
+        <h2>🤖 AI Auto Control</h2>
+        <p style="font-size:13px; color:var(--label-color); margin-bottom:14px;">
+          AI monitors weather and sun data to automatically control your devices
+        </p>
+        <div style="padding:10px 14px; border-radius:10px; background:var(--input-bg); border:1px solid var(--card-border); margin-bottom:14px; font-size:13px;">
+          Status: <span id="auto-state" style="color:#90a4ae; font-weight:600;">Stopped</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button onclick="startAutoControl()" style="flex:1; margin:0; padding:10px;">▶ Start Auto</button>
+          <button onclick="stopAutoControl()" style="flex:1; margin:0; padding:10px; background:linear-gradient(135deg,#c62828,#b71c1c);">⏹ Stop</button>
+          <button onclick="runAutoOnce()" style="flex:1; margin:0; padding:10px;">⚡ Run Now</button>
+        </div>
+        <label style="font-size:12px; color:var(--label-color); margin-bottom:4px; display:block;">Check interval:</label>
+        <select id="auto-interval" style="margin-bottom:12px;">
+          <option value="60">Every 1 minute</option>
+          <option value="300" selected>Every 5 minutes</option>
+          <option value="600">Every 10 minutes</option>
+          <option value="1800">Every 30 minutes</option>
+        </select>
+        <div id="last-auto-action" style="font-size:12px; color:#81d4fa; line-height:1.8;"></div>
+        <hr style="border:none; border-top:1px solid var(--card-border); margin:12px 0;">
+        <div style="font-size:12px; color:var(--label-color); line-height:1.9;">
+          🌡️ Temp &gt;30°C → Fan speed 4-5, AC ON<br>
+          ❄️ Temp &lt;18°C → Fan OFF, AC OFF<br>
+          🌧️ Rain detected → All curtains closed<br>
+          🌇 After sunset → Lights ON<br>
+          🌅 Before sunrise → Dimmer 30%
+        </div>
+      </section>
+
+      <!-- Kitty Memory Card — inside Kitty panel -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--card-border); padding-bottom:10px;">
+          <h2 style="margin:0; border:none; padding:0;">🧠 Kitty Memory</h2>
+          <button onclick="loadMemoryStats()" style="margin:0; padding:5px 12px; font-size:12px;">📊 Stats</button>
+        </div>
+        <p style="font-size:12px; color:var(--label-color); margin-bottom:12px;">
+          Kitty remembers your conversations across sessions
+        </p>
+        <div id="memory-stats-box" style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; margin-bottom:12px; font-size:13px; line-height:2; color:var(--body-color);">
+          Loading...
+        </div>
+        <div id="memory-facts-box" style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; margin-bottom:12px; font-size:12px; color:var(--label-color); line-height:1.9; display:none;">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button onclick="clearKittyMemory()" style="flex:1; margin:0; padding:8px; font-size:12px; background:linear-gradient(135deg,#c62828,#b71c1c);">🗑 Clear Chat</button>
+        </div>
+        <label style="font-size:12px; color:var(--label-color);">💡 Teach Kitty something:</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="text" id="memory-fact-input" placeholder="e.g. I wake up at 7 AM" style="flex:1; margin:0; font-size:13px;">
+          <button onclick="teachKitty()" style="margin:0; padding:8px 14px; font-size:12px; white-space:nowrap;">✅ Teach</button>
+        </div>
+      </section>
+
+      </div>
+    </div>
+    <!-- ===================== END KITTY PANEL ===================== -->
+    <!-- ===================== ⚡ ENERGY PANEL ===================== -->
+    <div id="energy-overlay" onclick="closeEnergyPanel()"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);
+             backdrop-filter:blur(5px);z-index:900;opacity:0;transition:opacity 0.3s;"></div>
+
+    <div id="energy-panel"
+      style="display:none;position:fixed;top:0;right:0;width:min(600px,100vw);
+             height:100vh;overflow-y:auto;z-index:901;padding:20px;
+             background:var(--modal-bg);backdrop-filter:blur(20px);
+             border-left:1px solid var(--card-border);
+             box-shadow:-10px 0 50px rgba(0,0,0,0.5);
+             transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+      <!-- Panel Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;
+                  margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--card-border);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;flex-shrink:0;
+                      background:linear-gradient(135deg,#1a4a00,#2e7d32);
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:22px;box-shadow:0 4px 14px rgba(46,125,50,0.5);">⚡</div>
+          <div>
+            <div style="font-size:17px;font-weight:700;color:var(--card-title-color);">Energy Monitor</div>
+            <div style="font-size:11px;color:var(--label-color);">Usage & Analytics</div>
+          </div>
+        </div>
+        <button onclick="closeEnergyPanel()"
+          style="margin:0;width:36px;height:36px;padding:0;font-size:18px;
+                 background:var(--toggle-bg);border:1px solid var(--toggle-border);
+                 border-radius:50%;color:var(--body-color);
+                 display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+      </div>
+
+      <!-- Energy Panel Inner Content -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+<section class="card" style="margin:0;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--card-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+    <h2 style="margin:0; border:none; padding:0;">⚡ Energy Analytics</h2>
+    <button onclick="refreshEnergy()" style="margin:0; padding:7px 14px; font-size:13px;">🔄 Refresh</button>
+  </div>
+
+  <!-- Live Stats Row -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-bottom:16px;">
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+      <div style="font-size:22px; margin-bottom:4px;">⚡</div>
+      <div id="en-live-watts" style="font-size:18px; font-weight:600; color:#FFB347;">-- W</div>
+      <div style="font-size:11px; color:var(--label-color);">Live Usage</div>
+    </div>
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+      <div style="font-size:22px; margin-bottom:4px;">📊</div>
+      <div id="en-today-kwh" style="font-size:18px; font-weight:600; color:#81d4fa;">-- kWh</div>
+      <div style="font-size:11px; color:var(--label-color);">Today</div>
+    </div>
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+      <div style="font-size:22px; margin-bottom:4px;">💰</div>
+      <div id="en-today-cost" style="font-size:18px; font-weight:600; color:#66bb6a;">₹--</div>
+      <div style="font-size:11px; color:var(--label-color);">Today Cost</div>
+    </div>
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+      <div style="font-size:22px; margin-bottom:4px;">🔁</div>
+      <div id="en-today-events" style="font-size:18px; font-weight:600; color:#ce93d8;">--</div>
+      <div style="font-size:11px; color:var(--label-color);">Events</div>
+    </div>
+  </div>
+
+  <!-- Weekly Chart -->
+  <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:14px; margin-bottom:14px;">
+    <div style="font-size:13px; font-weight:600; color:var(--card-title-color); margin-bottom:12px;">📅 Weekly Usage (kWh)</div>
+    <div id="en-weekly-chart" style="display:flex; align-items:flex-end; gap:8px; height:80px;"></div>
+    <div id="en-weekly-labels" style="display:flex; gap:8px; margin-top:6px;"></div>
+  </div>
+
+  <!-- Room Breakdown -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px;">
+      <div style="font-size:13px; font-weight:600; color:var(--card-title-color); margin-bottom:8px;">🏠 By Room</div>
+      <div id="en-room-breakdown" style="font-size:12px; color:var(--label-color); line-height:2;">Loading...</div>
+    </div>
+    <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px;">
+      <div style="font-size:13px; font-weight:600; color:var(--card-title-color); margin-bottom:8px;">🏆 Top Consumers</div>
+      <div id="en-top-consumers" style="font-size:12px; color:var(--label-color); line-height:2;">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Recent Events -->
+  <div style="background:var(--input-bg); border:1px solid var(--card-border); border-radius:10px; padding:12px;">
+    <div style="font-size:13px; font-weight:600; color:var(--card-title-color); margin-bottom:8px;">🕐 Recent Device Events</div>
+    <div id="en-recent-events" style="font-size:12px; color:var(--label-color); max-height:200px; overflow-y:auto; line-height:1.9;">Loading...</div>
+  </div>
+</section>
+
+      </div>
+    </div>
+    <!-- ===================== END ENERGY PANEL ===================== -->
+
+    <!-- Activity Log -->
+    <section class="card" style="grid-column: 1 / -1;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom: 1px solid var(--card-border); padding-bottom:10px;">
+        <h2 style="margin-bottom:0; border:none; padding:0;">📋 Activity Log</h2>
+        <button onclick="clearLog()" style="margin-top:0; padding:6px 14px; font-size:13px;">🗑 Clear</button>
+      </div>
+      <div id="activity-log" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+        <p style="color:var(--label-color); font-size:13px; text-align:center; padding:20px 0;">No activity yet. Start using the dashboard!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer><p> </p></footer>
+
+<!-- Scripts -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+  const socket = io();
+
+  // Live state update
+  socket.on("state_update", function(state) {
+    ["living","bedroom","kitchen","balcony"].forEach(room => {
+      const r = state[room];
+      if (!r) return;
+      const el = (id) => document.getElementById(id);
+      if (el(`${room}-light-status`))    el(`${room}-light-status`).textContent    = `Light is ${r.light ? 'ON' : 'OFF'}`;
+      if (el(`${room}-fan-status`))      el(`${room}-fan-status`).textContent      = `Fan speed: ${r.fan_speed}`;
+      if (el(`${room}-fanSpeed`))        el(`${room}-fanSpeed`).value              = r.fan_speed;
+      if (el(`${room}-curtain-status`))  el(`${room}-curtain-status`).textContent  = `Curtains are ${r.curtain ? 'Open' : 'Closed'}`;
+      if (el(`${room}-dimmer-status`))   el(`${room}-dimmer-status`).textContent   = `Brightness: ${r.dimmer}%`;
+      if (el(`${room}-dimmer`))          el(`${room}-dimmer`).value                = r.dimmer;
+      if (el(`${room}-inverter-status`)) el(`${room}-inverter-status`).textContent = r.inverter ? "Inverter ON – Low Power Mode" : "Inverter OFF – Full Power";
+    });
+  });
+
+  // Log update
+  socket.on("log_update", function(entries) {
+    const box = document.getElementById("activity-log");
+    if (!box) return;
+    if (entries.length === 0) {
+      box.innerHTML = '<p style="color:var(--label-color); font-size:13px; text-align:center; padding:20px 0;">No activity yet.</p>';
+      return;
+    }
+    box.innerHTML = entries.map(e => `
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--card-border); font-size:13px;">
+        <span style="font-size:16px;">${e.icon}</span>
+        <span style="color:var(--body-color); flex:1;">${e.message}</span>
+        <span style="color:var(--label-color); white-space:nowrap;">${e.time}</span>
+      </div>`).join('');
+  });
+
+  // Face recognition
+  socket.on("face_task", function(data) {
+    const spinning = data.status === 'recognizing' || data.status === 'registering';
+    const icon = data.status === 'error' ? '❌' : data.status === 'done' ? '✅' : '⏳';
+    if (typeof faceShowTask === 'function') faceShowTask(`${icon} ${data.message}`, true, spinning);
+    // Refresh user list on done (with small delay to ensure file write completes)
+    if (data.status === 'done') {
+      if (typeof faceLoadUsers === 'function') setTimeout(() => faceLoadUsers(), 300);
+      // Re-enable register button
+      const regBtn = document.getElementById('face-reg-btn');
+      if (regBtn) { regBtn.disabled = false; regBtn.textContent = '📸 Register Face'; }
+      // Re-enable scan button
+      if (typeof _faceResetScanBtn === 'function') _faceResetScanBtn();
+    }
+    if (data.status === 'error') {
+      const regBtn = document.getElementById('face-reg-btn');
+      if (regBtn) { regBtn.disabled = false; regBtn.textContent = '📸 Register Face'; }
+      if (typeof _faceResetScanBtn === 'function') _faceResetScanBtn();
+    }
+  });
+
+  // ✅ FIX: dedicated registration complete event — refreshes list + shows toast
+  socket.on("face_registered", function(data) {
+    if (data.success) {
+      if (typeof faceLoadUsers === 'function') {
+        setTimeout(() => faceLoadUsers(), 300);
+      }
+      if (typeof showToast === 'function') {
+        showToast(`✅ ${data.name} registered! See their profile below in User Profiles.`);
+      }
+    } else {
+      if (typeof showToast === 'function') {
+        showToast(`❌ Registration failed: ${data.message || 'Unknown error'}`);
+      }
+    }
+  });
+
+  socket.on("face_recognized", function(data) {
+    const resultEl = document.getElementById('face-result');
+    if (typeof _faceResetScanBtn === 'function') _faceResetScanBtn();
+    if (data.name !== 'Unknown') {
+      const musicInfo = data.play_music ? `🎵 Playing: ${data.profile?.music || '...'}` : `🤫 No music (open palm next time)`;
+      if (resultEl) resultEl.innerHTML =
+        `<span style="color:#66bb6a; font-weight:600;">✅ ${data.message}</span><br>
+         <span style="font-size:12px; color:var(--label-color);">
+           💡 ${data.profile?.light?'ON':'OFF'} &nbsp;|&nbsp; 🌀 Fan ${data.profile?.fan_speed} &nbsp;|&nbsp;
+           🔆 ${data.profile?.dimmer}% &nbsp;|&nbsp; ❄️ AC ${data.profile?.ac?'ON':'OFF'}
+         </span><br>
+         <span style="font-size:12px; color:${data.play_music?'#81d4fa':'#90a4ae'};">${musicInfo}</span>`;
+      if (typeof faceShowTask === 'function') faceShowTask(`✅ ${data.message}`, true, false);
+      if (data.play_music && data.profile?.music && typeof musicSearchAndPlay === 'function')
+        musicSearchAndPlay(data.profile.music);
+    } else {
+      if (resultEl) resultEl.innerHTML = `<span style="color:#ef5350;">❌ ${data.message}</span>`;
+      if (typeof faceShowTask === 'function') faceShowTask(`❌ ${data.message}`, true, false);
+    }
+    loadLog();
+  });
+
+  // Music
+  socket.on("music_update", function(data) {
+    const t = document.getElementById('music-title');
+    const s = document.getElementById('music-status-text');
+    if (t) t.textContent = data.title  || 'No song playing';
+    if (s) s.textContent = data.status || 'Stopped';
+  });
+
+  // Voice
+  socket.on("voice_status", function(data) {
+    const btn    = document.getElementById('voiceBtn');
+    const status = document.getElementById('voice-status');
+    if (data.listening) {
+      if (btn)    { btn.textContent = '🔇 Stop Voice'; btn.style.background = 'linear-gradient(135deg,#c62828,#b71c1c)'; }
+      if (status) status.innerHTML = '<span style="color:#66bb6a;">🎤 Listening...</span>';
+    } else {
+      if (btn)    { btn.textContent = '🎤 Start Voice'; btn.style.background = ''; }
+      if (status) status.textContent = '🔇 Voice OFF — Press Start to begin';
+    }
+  });
+
+  socket.on("voice_command", function(data) {
+    const t = document.getElementById('voice-last-text');
+    const c = document.getElementById('voice-last-cmd');
+    if (t) t.textContent = `"${data.text}"`;
+    if (c) c.textContent = data.action ? `✅ ${data.device} → ${data.action}${data.room!=='living'?' ('+data.room+')':''}` : '❓ Command not recognized';
+    loadLog();
+  });
+
+  // ── AI WebSocket events ──────────────────────────────────
+  // Kitty music play — server sends audio_url, browser plays it
+  socket.on("kitty_play_music", function(data) {
+    if (data.success && data.audio_url) {
+      _playAudio(data.audio_url, data.title);
+      const t = document.getElementById('music-title');
+      const s = document.getElementById('music-status-text');
+      if (t) t.textContent = '🎵 ' + data.title;
+      if (s) s.textContent = 'playing via Kitty';
+    } else if (!data.success) {
+      // Fallback: try musicSearchAndPlay
+      if (data.query) musicSearchAndPlay(data.query);
+    }
+  });
+
+  socket.on("ai_automation", function(data) {
+    const el = document.getElementById('last-auto-action');
+    if (el) {
+      el.innerHTML = `✅ <strong>${data.reason}</strong><br>
+        ${(data.changed||[]).map(c=>`• ${c}`).join('<br>')}
+        <span style="color:var(--label-color); font-size:11px;"> — ${data.time}</span>`;
+    }
+    loadLog();
+  });
+
+  socket.on("ai_status", function(data) {
+    const el = document.getElementById('auto-state');
+    if (el) {
+      el.textContent = data.running ? '✅ Running' : 'Stopped';
+      el.style.color = data.running ? '#66bb6a' : '#90a4ae';
+    }
+  });
+
+  // ── Push Notifications ────────────────────────────
+  socket.on("push_notification", function(data) {
+    if (typeof showPushNotification === 'function') {
+      showPushNotification(data.title, data.body, data.tag);
+    }
+  });
+
+  // ── Room tabs ────────────────────────────────────────────
+  const ROOM_ORDER = ['living','bedroom','kitchen','balcony','common'];
+  let currentRoomIndex = 0;
+
+  function switchRoom(room) {
+    const newIndex  = ROOM_ORDER.indexOf(room);
+    const direction = newIndex > currentRoomIndex ? 'slide-right' : 'slide-left';
+    currentRoomIndex = newIndex;
+    const wrapper = document.getElementById('room-content-wrapper');
+    document.querySelectorAll('.room-section').forEach(s => { s.classList.remove('visible'); s.style.display='none'; });
+    document.querySelectorAll('.room-tab').forEach(t => t.classList.remove('active'));
+    wrapper.classList.remove('slide-right','slide-left');
+    const section = document.getElementById(`room-${room}`);
+    section.style.display = 'contents';
+    section.classList.add('visible');
+    document.getElementById(`tab-${room}`).classList.add('active');
+    void wrapper.offsetWidth;
+    wrapper.classList.add(direction);
+    setTimeout(() => wrapper.classList.remove('slide-right','slide-left'), 400);
+    if (room === 'common') setTimeout(() => { if (typeof faceLoadUsers==='function') faceLoadUsers(); }, 150);
+    localStorage.setItem('activeRoom', room);
+    // ── Hook: energy auto-refresh (defined in script.js) ──
+    if (typeof _onRoomSwitch === 'function') _onRoomSwitch(room);
+  }
+
+  // Restore last room
+  (function() {
+    const saved = (() => { const s = localStorage.getItem('activeRoom') || 'living'; return s === 'kitty' ? 'living' : s; })();
+    currentRoomIndex = ROOM_ORDER.indexOf(saved);
+    if (currentRoomIndex < 0) currentRoomIndex = 0;
+    document.querySelectorAll('.room-section').forEach(s => s.classList.remove('visible'));
+    document.querySelectorAll('.room-tab').forEach(t => t.classList.remove('active'));
+    const tabEl = document.getElementById(`tab-${saved}`);
+    const secEl = document.getElementById(`room-${saved}`);
+    if (tabEl) tabEl.classList.add('active');
+    if (secEl) secEl.classList.add('visible');
+  })();
+
+  // Restore device states
+  document.addEventListener('DOMContentLoaded', function() {
+    fetch('/get_state').then(r=>r.json()).then(state => {
+      ["living","bedroom","kitchen","balcony"].forEach(room => {
+        const r = state[room]; if (!r) return;
+        const el = (id) => document.getElementById(id);
+        if (el(`${room}-light-status`))    el(`${room}-light-status`).textContent    = `Light is ${r.light?'ON':'OFF'}`;
+        if (el(`${room}-fan-status`))      el(`${room}-fan-status`).textContent      = `Fan speed: ${r.fan_speed}`;
+        if (el(`${room}-fanSpeed`))        el(`${room}-fanSpeed`).value              = r.fan_speed;
+        if (el(`${room}-curtain-status`))  el(`${room}-curtain-status`).textContent  = `Curtains are ${r.curtain?'Open':'Closed'}`;
+        if (el(`${room}-dimmer-status`))   el(`${room}-dimmer-status`).textContent   = `Brightness: ${r.dimmer}%`;
+        if (el(`${room}-dimmer`))          el(`${room}-dimmer`).value                = r.dimmer;
+        if (el(`${room}-inverter-status`)) el(`${room}-inverter-status`).textContent = r.inverter?'Inverter ON – Low Power Mode':'Inverter OFF – Full Power';
+      });
+    });
+    loadLog();
+    loadAIStatus();
+    autoGetLocation();  // Silently get GPS on page load
+    // ✅ Load face users list on page load (not just on tab switch)
+    setTimeout(() => { if (typeof faceLoadUsers === 'function') faceLoadUsers(); }, 800);
+  });
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-theme');
+    const btn = document.getElementById('themeBtn');
+    btn.innerHTML = isLight ? '☀️ <span class="toggle-label">Light</span>' : '🌙 <span class="toggle-label">Dark</span>';
+    localStorage.setItem('theme', isLight?'light':'dark');
+  }
+  (function() {
+    if (localStorage.getItem('theme')==='light') {
+      document.body.classList.add('light-theme');
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.innerHTML = '☀️ <span class="toggle-label">Light</span>';
+      });
+    }
+  })();
+
+
+  // ── Kitty Slide Panel ─────────────────────────────────
+  function openKittyPanel() {
+    const panel   = document.getElementById('kitty-panel');
+    const overlay = document.getElementById('kitty-overlay');
+    panel.style.display   = 'block';
+    overlay.style.display = 'block';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      panel.style.transform = 'translateX(0)';
+      overlay.style.opacity = '1';
+    }));
+    loadAIStatus();
+    if (typeof loadMemoryStats === 'function') loadMemoryStats();
+    document.body.style.overflow = 'hidden';
+  }
+  function closeKittyPanel() {
+    const panel   = document.getElementById('kitty-panel');
+    const overlay = document.getElementById('kitty-overlay');
+    panel.style.transform = 'translateX(100%)';
+    overlay.style.opacity = '0';
+    setTimeout(() => { panel.style.display='none'; overlay.style.display='none'; }, 360);
+    document.body.style.overflow = '';
+    window.speechSynthesis && window.speechSynthesis.cancel();
+  }
+
+  // ── Energy Panel ──────────────────────────────────────
+  function openEnergyPanel() {
+    const panel   = document.getElementById('energy-panel');
+    const overlay = document.getElementById('energy-overlay');
+    overlay.style.display = 'block';
+    panel.style.display   = 'block';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      panel.style.transform = 'translateX(0)';
+      overlay.style.opacity = '1';
+    }));
+    refreshEnergy();
+    loadMemoryStats();
+    checkNotificationStatus();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeEnergyPanel() {
+    const panel   = document.getElementById('energy-panel');
+    const overlay = document.getElementById('energy-overlay');
+    panel.style.transform = 'translateX(100%)';
+    overlay.style.opacity = '0';
+    setTimeout(() => { panel.style.display='none'; overlay.style.display='none'; }, 360);
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => { if(e.key==='Escape') { closeKittyPanel(); closeEnergyPanel(); } });
+  function toggleDropdown() { document.getElementById("myDropdown").classList.toggle("show"); }
+  window.onclick = function(e) {
+    if (!e.target.matches('.dropbtn')) {
+      document.getElementsByClassName("dropdown-content")[0]?.classList.remove('show');
+    }
+  };
+</script>
+
+<script>
+  // ═══════════════════════════════════════════════════
+  // JARVIS AI FUNCTIONS
+  // ═══════════════════════════════════════════════════
+  let _gpsLat = null, _gpsLon = null;
+  let _kittyTyping = false;
+
+  // ── Location ──────────────────────────────────────
+  function shareLocation() {
+    const btn = document.getElementById('locationBtn');
+    if (!navigator.geolocation) { alert('Your browser does not support Geolocation'); return; }
+    btn.textContent = '⏳ Getting GPS...';
+    btn.disabled    = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        _gpsLat = pos.coords.latitude;
+        _gpsLon = pos.coords.longitude;
+        btn.textContent = '✅ Location Shared';
+        btn.disabled    = false;
+        // Send to server
+        fetch('/ai/set_location', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({lat: _gpsLat, lon: _gpsLon})
+        });
+        loadWeather();
+      },
+      (err) => {
+        btn.textContent = '❌ Location denied';
+        btn.disabled    = false;
+        alert('Location access denied!\nPlease allow location in browser settings:\nSettings → Privacy → Location → Allow');
+      },
+      { timeout: 10000, enableHighAccuracy: false }
+    );
+  }
+
+  // ── Weather ───────────────────────────────────────
+  function loadWeather() {
+    if (!_gpsLat) return;
+    fetch('/ai/context')
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) { console.log('Weather error:', data.error); return; }
+        const w = data.weather || {};
+        const s = data.sun     || {};
+
+        document.getElementById('weather-loading').style.display = 'none';
+        document.getElementById('weather-data').style.display    = 'block';
+
+        const cond = (w.condition || '').toLowerCase();
+        let icon = '🌡️';
+        if (cond.includes('rain') || cond.includes('drizzle')) icon = '🌧️';
+        else if (cond.includes('thunder'))                     icon = '⛈️';
+        else if (cond.includes('snow'))                        icon = '❄️';
+        else if (cond.includes('mist') || cond.includes('fog')) icon = '🌫️';
+        else if (cond.includes('cloud'))                       icon = '☁️';
+        else if (cond.includes('clear'))                       icon = w.is_hot ? '☀️' : '🌤️';
+
+        document.getElementById('w-icon').textContent      = icon;
+        document.getElementById('w-temp').textContent      = `${w.temp ?? '--'}°C`;
+        document.getElementById('w-humidity').textContent  = `${w.humidity ?? '--'}%`;
+        document.getElementById('w-wind').textContent      = `${w.wind_speed ?? '--'}`;
+        document.getElementById('w-sunrise').textContent   = s.sunrise  || '--:--';
+        document.getElementById('w-sunset').textContent    = s.sunset   || '--:--';
+        document.getElementById('w-daytime').textContent   = s.is_daytime ? 'Daytime' : 'Nighttime';
+        document.getElementById('w-day-icon').textContent  = s.is_daytime ? '☀️' : '🌙';
+        document.getElementById('w-city').textContent      = w.city        || '--';
+        document.getElementById('w-condition').textContent = w.description || '--';
+        document.getElementById('w-feels').textContent     = `${w.feels_like ?? '--'}°C`;
+        document.getElementById('w-date').textContent      = data.date || '--';
+      })
+      .catch(e => console.log('Weather fetch error:', e));
+  }
+
+  function refreshWeather() {
+    if (!_gpsLat) { alert('Please click 📍 Share Location first!'); return; }
+    document.getElementById('weather-loading').style.display = 'block';
+    document.getElementById('weather-data').style.display    = 'none';
+    loadWeather();
+  }
+
+  // ── AI Status + Auto Location on load ───────────────
+  function loadAIStatus() {
+    fetch('/ai/status')
+      .then(r => r.json())
+      .then(data => {
+        const el = document.getElementById('auto-state');
+        if (el) {
+          el.textContent = data.running ? '✅ Running' : 'Stopped';
+          el.style.color = data.running ? '#66bb6a'   : '#90a4ae';
+        }
+        if (data.location && data.location.lat && !_gpsLat) {
+          _gpsLat = data.location.lat;
+          _gpsLon = data.location.lon;
+          loadWeather();
+          const btn = document.getElementById('locationBtn');
+          if (btn) btn.textContent = '✅ Location Active';
+        }
+        if (data.last_result && data.last_result.reason) {
+          const el2 = document.getElementById('last-auto-action');
+          if (el2) el2.textContent = `Last: ${data.last_result.reason} (${data.last_result.time})`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  // ── Auto-get location on page load (silently) ────────
+  function autoGetLocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        _gpsLat = pos.coords.latitude;
+        _gpsLon = pos.coords.longitude;
+        fetch('/ai/set_location', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({lat: _gpsLat, lon: _gpsLon})
+        });
+        loadWeather();
+        const btn = document.getElementById('locationBtn');
+        if (btn) btn.textContent = '✅ Location Active';
+        console.log('[Kitty] GPS auto-acquired:', _gpsLat, _gpsLon);
+      },
+      (err) => { console.log('[Kitty] Auto GPS failed:', err.message); },
+      { timeout: 8000, enableHighAccuracy: false }
+    );
+  }
+
+  // ── AI Automation ─────────────────────────────────
+  function startAutoControl() {
+    if (!_gpsLat) { alert('Please click 📍 Share Location first!'); return; }
+    const interval = document.getElementById('auto-interval').value;
+    fetch('/ai/start_auto', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({interval: parseInt(interval)})
+    }).then(r => r.json()).then(data => {
+      const el = document.getElementById('auto-state');
+      if (el) { el.textContent = '✅ Running'; el.style.color = '#66bb6a'; }
+      document.getElementById('last-auto-action').textContent = data.message || 'Started!';
+    });
+  }
+
+  function stopAutoControl() {
+    fetch('/ai/stop_auto', {method:'POST'}).then(r=>r.json()).then(() => {
+      const el = document.getElementById('auto-state');
+      if (el) { el.textContent = 'Stopped'; el.style.color = '#90a4ae'; }
+    });
+  }
+
+  function runAutoOnce() {
+    if (!_gpsLat) { alert('Please click 📍 Share Location first!'); return; }
+    const el = document.getElementById('last-auto-action');
+    if (el) el.textContent = '⏳ AI is checking conditions...';
+    fetch('/ai/auto_run', {method:'POST'})
+      .then(r => r.json())
+      .then(data => {
+        const reason  = data.reason  || 'No changes needed';
+        const actions = data.actions || [];
+        if (el) el.innerHTML = `✅ <strong>${reason}</strong><br>
+          ${actions.length ? actions.map(a=>`• ${a.room} ${a.device} → ${a.value}`).join('<br>') : '(no changes)'}`;
+        if (actions.length) loadLog();
+      })
+      .catch(() => { if (el) el.textContent = '❌ Server error — check Flask logs'; });
+  }
+
+  // ── Jarvis Chat ───────────────────────────────────
+  function kittyQuick(msg) {
+    document.getElementById('kitty-input').value = msg;
+    sendKitty();
+  }
+
+  function sendKitty() {
+    if (_kittyTyping) return;
+    const input = document.getElementById('kitty-input');
+    const msg   = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    appendJarvisMsg('user', msg, []);
+    _kittyTyping = true;
+    document.getElementById('kitty-typing').style.display = 'block';
+
+    fetch('/ai/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: msg, lat: _gpsLat, lon: _gpsLon})
+    })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('kitty-typing').style.display = 'none';
+      _kittyTyping = false;
+      appendJarvisMsg('kitty', data.reply || 'Something went wrong, please try again.', data.actions || []);
+      if ((data.actions||[]).length) loadLog();
+    })
+    .catch(() => {
+      document.getElementById('kitty-typing').style.display = 'none';
+      _kittyTyping = false;
+      appendJarvisMsg('kitty', '❌ Could not connect to server. Please check if Flask is running.', []);
+    });
+  }
+
+  function appendJarvisMsg(role, text, actions) {
+    const box   = document.getElementById('kitty-chat-box');
+    const isBot = role === 'kitty';
+    const time  = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+    // Remove placeholder
+    const ph = box.querySelector('[data-placeholder]');
+    if (ph) ph.remove();
+
+    let actionsHtml = '';
+    if (actions && actions.length) {
+      actionsHtml = `<div style="margin-top:6px; font-size:11px; color:${isBot?'#81d4fa':'rgba(255,255,255,0.8)'};">
+        ✅ Changed: ${actions.map(a=>`${a.room} ${a.device}`).join(', ')}
+      </div>`;
+    }
+
+    const bubble = `
+      <div style="display:flex; justify-content:${isBot?'flex-start':'flex-end'}; gap:8px; align-items:flex-end;">
+        ${isBot ? '<div style="font-size:22px; flex-shrink:0; margin-bottom:2px;">🤖</div>' : ''}
+        <div style="max-width:78%; padding:10px 14px;
+             border-radius:${isBot?'4px 14px 14px 14px':'14px 4px 14px 14px'};
+             background:${isBot?'var(--input-bg)':'linear-gradient(135deg,#1565c0,#0288d1)'};
+             border:1px solid ${isBot?'var(--card-border)':'transparent'};
+             font-size:13px; line-height:1.65; color:${isBot?'var(--body-color)':'#fff'};">
+          ${text.replace(/\n/g,'<br>')}
+          ${actionsHtml}
+          <div style="font-size:10px; margin-top:5px; opacity:0.45;">${time}</div>
+        </div>
+        ${!isBot ? '<div style="font-size:22px; flex-shrink:0; margin-bottom:2px;">👤</div>' : ''}
+      </div>`;
+
+    box.insertAdjacentHTML('beforeend', bubble);
+    box.scrollTop = box.scrollHeight;
+
+    // ── TTS: Only speak if user has turned ON the speaker button ──
+    if (isBot && typeof KittyTTS !== 'undefined' && KittyTTS.enabled) {
+      KittyTTS.speak(text);
+    }
+  }
+
+  // ── TTS Toggle — controlled by the 🔇/🔊 button in chat header ──
+  function toggleKittyTTS() {
+    const btn   = document.getElementById('kitty-tts-btn');
+    const label = document.getElementById('kitty-tts-label');
+    if (typeof KittyTTS === 'undefined') return;
+
+    KittyTTS.enabled = !KittyTTS.enabled;
+    // Save preference
+    localStorage.setItem('kittyTTS', KittyTTS.enabled ? '1' : '0');
+
+    if (KittyTTS.enabled) {
+      btn.style.background  = 'linear-gradient(135deg,#1565c0,#0288d1)';
+      btn.style.borderColor = '#0288d1';
+      btn.style.color       = '#fff';
+      btn.innerHTML         = '🔊 <span id="kitty-tts-label">Voice ON</span>';
+      showToast('🔊 Kitty voice enabled — she will speak her replies!');
+    } else {
+      btn.style.background  = 'var(--toggle-bg)';
+      btn.style.borderColor = 'var(--toggle-border)';
+      btn.style.color       = 'var(--label-color)';
+      btn.innerHTML         = '🔇 <span id="kitty-tts-label">Voice OFF</span>';
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      showToast('🔇 Kitty voice muted — text only mode');
+    }
+  }
+
+  // Restore TTS preference on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof KittyTTS !== 'undefined') {
+      const saved = localStorage.getItem('kittyTTS');
+      // Default is OFF — only turn ON if user explicitly enabled it before
+      KittyTTS.enabled = saved === '1';
+      if (KittyTTS.enabled) {
+        const btn = document.getElementById('kitty-tts-btn');
+        if (btn) {
+          btn.style.background  = 'linear-gradient(135deg,#1565c0,#0288d1)';
+          btn.style.borderColor = '#0288d1';
+          btn.style.color       = '#fff';
+          btn.innerHTML         = '🔊 <span id="kitty-tts-label">Voice ON</span>';
+        }
+      }
+    }
+  });
+
+  function clearKittyChat() {
+    fetch('/ai/clear_chat', {method:'POST'});
+    const box = document.getElementById('kitty-chat-box');
+    box.innerHTML = `<div data-placeholder style="text-align:center; padding:30px 0;">
+      <div style="font-size:36px; margin-bottom:10px;">🤖</div>
+      <div style="font-size:13px; color:var(--label-color);">Chat cleared! Kitty is ready 🐱</div>
+    </div>`;
+  }
+</script>
+
+<script>
+  // Gesture Control
+  let gesturePolling = null;
+
+  function startGesture() {
+    fetch("/start_gesture", {method:"POST"}).then(r=>r.json()).then(data => {
+      document.getElementById("gesture-action").textContent = data.message;
+      if (data.success) {
+        document.getElementById("gesture-state").textContent = "Running ✅";
+        document.getElementById("gesture-state").style.color = "#66bb6a";
+        startGesturePolling();
+      }
+    });
+  }
+
+  function stopGesture() {
+    fetch("/stop_gesture", {method:"POST"}).then(r=>r.json()).then(data => {
+      document.getElementById("gesture-action").textContent = data.message;
+      document.getElementById("gesture-state").textContent = "Stopped ⏹";
+      document.getElementById("gesture-state").style.color = "#90a4ae";
+      stopGesturePolling();
+    });
+  }
+
+  function startGesturePolling() {
+    if (gesturePolling) return;
+    gesturePolling = setInterval(() => {
+      fetch("/gesture_status").then(r=>r.json()).then(data => {
+        if (data.status === "running") {
+          document.getElementById("gesture-state").textContent = "Running ✅";
+          document.getElementById("gesture-state").style.color = "#66bb6a";
+        } else if (data.status === "error") {
+          document.getElementById("gesture-state").textContent = "Error ❌";
+          document.getElementById("gesture-state").style.color = "#ef5350";
+          stopGesturePolling();
+        } else {
+          document.getElementById("gesture-state").textContent = "Stopped ⏹";
+          document.getElementById("gesture-state").style.color = "#90a4ae";
+          stopGesturePolling();
+        }
+        if (data.last_action) document.getElementById("gesture-action").textContent = data.last_action;
+      });
+    }, 1000);
+  }
+
+  function stopGesturePolling() {
+    clearInterval(gesturePolling);
+    gesturePolling = null;
+  }
+</script>
+
+<script>
+  // PWA Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/static/service-worker.js')
+        .then(() => console.log('✅ SW registered'))
+        .catch(err => console.log('❌ SW Error:', err));
+    });
+  }
+</script>
+
+
+<style>
+@keyframes kittyMicPulse {
+  0%   { box-shadow: 0 0 0 0px rgba(239, 83, 80, 0.6); }
+  70%  { box-shadow: 0 0 0 10px rgba(239, 83, 80, 0);  }
+  100% { box-shadow: 0 0 0 0px rgba(239, 83, 80, 0);   }
+}
+</style>
+
+<script>
+// ═══════════════════════════════════════════════════
+// KITTY VOICE INPUT — Groq Whisper (Server-Side)
+// No Google servers, no network error, works on localhost!
+// ═══════════════════════════════════════════════════
+
+let _kittyVoiceActive = false;
+let _mediaRecorder    = null;
+let _audioChunks      = [];
+
+async function toggleKittyVoice() {
+  // If already recording, stop it
+  if (_kittyVoiceActive) {
+    _stopKittyRecording();
+    return;
+  }
+
+  const micBtn   = document.getElementById('kitty-mic-btn');
+  const statusEl = document.getElementById('kitty-voice-status');
+  const inputEl  = document.getElementById('kitty-input');
+
+  // Mic permission maango
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    const msg = err.name === 'NotAllowedError'
+      ? '❌ Microphone access denied! Please allow it in browser settings.'
+      : '❌ Microphone not found: ' + err.message;
+    if (statusEl) { statusEl.textContent = msg; statusEl.style.display = 'block'; }
+    setTimeout(() => { if (statusEl) statusEl.style.display = 'none'; }, 4000);
+    return;
+  }
+
+  // Recording shuru
+  _kittyVoiceActive = true;
+  _audioChunks      = [];
+
+  // Choose best supported audio format
+  const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+    ? 'audio/webm;codecs=opus'
+    : MediaRecorder.isTypeSupported('audio/webm')
+    ? 'audio/webm'
+    : MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')
+    ? 'audio/ogg;codecs=opus'
+    : 'audio/mp4';
+
+  try {
+    _mediaRecorder = new MediaRecorder(stream, { mimeType });
+  } catch(e) {
+    _mediaRecorder = new MediaRecorder(stream);
+  }
+
+  _mediaRecorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) _audioChunks.push(e.data);
+  };
+
+  _mediaRecorder.onstop = async () => {
+    // Turn off mic indicator
+    stream.getTracks().forEach(t => t.stop());
+
+    if (_audioChunks.length === 0) {
+      _resetKittyMic();
+      return;
+    }
+
+    // Audio blob banao
+    const actualMime = _mediaRecorder.mimeType || mimeType;
+    const blob       = new Blob(_audioChunks, { type: actualMime });
+    _audioChunks     = [];
+
+    // UI — processing state
+    if (micBtn)   micBtn.textContent = '⏳';
+    if (statusEl) { statusEl.textContent = '⏳ Processing your voice...'; statusEl.style.display = 'block'; }
+
+    // Server ko audio bhejo
+    const formData = new FormData();
+    const ext      = actualMime.includes('ogg') ? '.ogg'
+                   : actualMime.includes('mp4') ? '.mp4'
+                   : '.webm';
+    formData.append('audio', blob, `voice${ext}`);
+
+    try {
+      const res  = await fetch('/voice/whisper', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (data.success && data.text) {
+        if (inputEl) inputEl.value = data.text;
+        if (statusEl) statusEl.textContent = `✅ Suna: "${data.text}" — Bhej raha hai...`;
+        setTimeout(() => {
+          sendKitty();
+          if (statusEl) statusEl.style.display = 'none';
+        }, 700);
+      } else {
+        const errMsg = data.error || 'Could not understand — please try again';
+        if (statusEl) { statusEl.textContent = `❌ ${errMsg}`; }
+        setTimeout(() => { if (statusEl) statusEl.style.display = 'none'; }, 3500);
+      }
+    } catch (fetchErr) {
+      if (statusEl) {
+        statusEl.textContent = '❌ Could not connect to server — is Flask running?';
+      }
+      setTimeout(() => { if (statusEl) statusEl.style.display = 'none'; }, 4000);
+    }
+
+    _resetKittyMic();
+  };
+
+  // Recording START
+  _mediaRecorder.start();
+
+  // UI — recording state (red pulse)
+  if (micBtn) {
+    micBtn.textContent       = '⏹';
+    micBtn.style.background  = 'rgba(239,83,80,0.2)';
+    micBtn.style.borderColor = '#ef5350';
+    micBtn.style.animation   = 'kittyMicPulse 1s infinite';
+  }
+  if (statusEl) {
+    statusEl.textContent   = '🔴 Recording... press ⏹ to stop (max 8 sec)';
+    statusEl.style.display = 'block';
+  }
+
+  // Auto-stop after 8 seconds
+  setTimeout(() => {
+    if (_kittyVoiceActive) _stopKittyRecording();
+  }, 8000);
+}
+
+function _stopKittyRecording() {
+  if (_mediaRecorder && _mediaRecorder.state !== 'inactive') {
+    _mediaRecorder.stop();
+  }
+  _kittyVoiceActive = false;
+}
+
+function _resetKittyMic() {
+  _kittyVoiceActive = false;
+  const micBtn = document.getElementById('kitty-mic-btn');
+  if (micBtn) {
+    micBtn.textContent       = '🎤';
+    micBtn.style.background  = 'var(--toggle-bg)';
+    micBtn.style.borderColor = 'var(--toggle-border)';
+    micBtn.style.animation   = '';
+  }
+}
+</script>
+
+</body>
+</html>

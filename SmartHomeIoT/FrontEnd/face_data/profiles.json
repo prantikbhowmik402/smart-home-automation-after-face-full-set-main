@@ -1,0 +1,32 @@
+{
+  "prantik2": {
+    "light": true,
+    "fan_speed": 2,
+    "dimmer": 70,
+    "curtain": false,
+    "ac": false,
+    "inverter": false,
+    "music": "",
+    "greeting": "Welcome home!"
+  },
+  "pra": {
+    "light": true,
+    "fan_speed": 2,
+    "dimmer": 70,
+    "curtain": false,
+    "ac": false,
+    "inverter": false,
+    "music": "",
+    "greeting": "Welcome home!"
+  },
+  "prantik": {
+    "ac": false,
+    "curtain": false,
+    "dimmer": 70,
+    "fan_speed": 2,
+    "greeting": "Welcome home!",
+    "inverter": false,
+    "light": true,
+    "music": "gulam ali"
+  }
+}
